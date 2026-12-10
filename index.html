@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<title>Impostor — Jogo com Amigos</title>
+<style>
+:root{--bg:#0a0e1a;--card:#141b31;--card2:#1b2442;--line:#2b3760;--text:#f4f6ff;--muted:#a7b2d4;--accent:#7c5cff;--accent2:#00d4ff;--danger:#ff4d67;--ok:#25d07c;--gold:#ffc857;--radius:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);min-height:100dvh;background:radial-gradient(900px 500px at 50% -10%,#2a3570 0,transparent 60%),radial-gradient(700px 420px at 110% 110%,#3b1d5e 0,transparent 55%),var(--bg);overflow-x:hidden}
+button,input,select{font:inherit}button{border:0;cursor:pointer;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:18px 14px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}
+.logo{font-size:26px;font-weight:950;letter-spacing:.5px}.logo span{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:12px;color:var(--muted);text-align:right}
+.screen{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.card{background:linear-gradient(160deg,rgba(27,36,66,.92),rgba(18,25,47,.94));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.45);margin-bottom:14px}
+h1{font-size:30px;margin:0 0 8px;line-height:1.15}h2{font-size:22px;margin:0 0 10px}h3{font-size:16px;margin:18px 0 10px;color:#dbe4ff}
+p{line-height:1.55}.muted{color:var(--muted)}.small{font-size:13px}.center{text-align:center}
+.hero-emoji{font-size:64px;text-align:center;animation:pulse 2.4s ease-in-out infinite;margin:6px 0}
+.btn{display:block;width:100%;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#5a3fe0);color:#fff;font-weight:850;font-size:17px;margin-top:12px;box-shadow:0 10px 26px rgba(124,92,255,.35);transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.98)}.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+.btn.danger{background:linear-gradient(135deg,#ff526b,#d93450);box-shadow:0 10px 26px rgba(255,77,103,.3)}
+.btn.ok{background:linear-gradient(135deg,#23cf7a,#0fa35c);box-shadow:0 10px 26px rgba(37,208,124,.3)}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--muted);font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stepper{display:flex;align-items:center;gap:12px;background:#0e1529;border:1px solid var(--line);border-radius:14px;padding:8px}
+.stepper button{width:46px;height:46px;border-radius:12px;background:var(--card2);font-size:24px;font-weight:900}
+.stepper .val{flex:1;text-align:center;font-size:22px;font-weight:900}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{padding:14px;border:1px solid var(--line);background:#131c36;border-radius:15px;text-align:left;transition:.15s}
+.opt b{display:block;margin-bottom:3px}.opt small{color:var(--muted);line-height:1.35;display:block}
+.opt.active{border-color:var(--accent2);background:#17304f;box-shadow:0 0 0 2px rgba(0,212,255,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#131c36;font-weight:700;font-size:14px;transition:.15s}
+.chip.active{background:linear-gradient(135deg,var(--accent),#5a3fe0);border-color:transparent;color:#fff}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(43,55,96,.6)}
+.switch-row:last-child{border-bottom:0}
+.switch{position:relative;width:56px;height:32px;flex:0 0 auto;border-radius:999px;background:#2a3555;transition:.2s}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--ok)}.switch.on::after{left:28px}
+input[type=text]{width:100%;background:#0e1529;color:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;outline:none}
+input[type=text]:focus{border-color:var(--accent2)}
+.player-row{display:flex;gap:8px;margin:8px 0;align-items:center;animation:rise .25s ease both}
+.avatar{width:44px;height:44px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:950;font-size:18px;color:#fff}
+.player-row input{flex:1;min-width:0}
+.icon-btn{width:44px;height:48px;flex:0 0 auto;border-radius:13px;background:#2b1830;color:#ff8b9c;font-size:18px}
+.progress{height:9px;background:#263154;border-radius:99px;overflow:hidden;margin:14px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .35s ease}
+.secret{min-height:280px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1.5px dashed #4b5980;border-radius:22px;padding:26px 20px;background:radial-gradient(420px 220px at 50% 0,rgba(124,92,255,.22),transparent 70%),linear-gradient(145deg,#10182e,#1b2440);user-select:none}
+.secret .big-emoji{font-size:58px;animation:pop .4s ease both}
+.word{font-size:clamp(30px,9vw,44px);font-weight:950;letter-spacing:.5px;margin:12px 0;word-break:break-word;animation:pop .4s ease both}
+.cat-pill{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(0,212,255,.14);border:1px solid rgba(0,212,255,.4);color:#8fe6ff;font-weight:800;font-size:13px}
+.hint-box{margin-top:14px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.4);color:#ffe1a1;border-radius:14px;padding:12px 16px;font-weight:700}
+.red{color:#ff7184}.blue{color:#7bdcff}.gold{color:var(--gold)}.green{color:#4fe39a}
+.timer{font-size:64px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:8px 0}
+.timer.low{color:var(--danger);animation:pulse 1s ease-in-out infinite}
+.order-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.order-item{display:flex;align-items:center;gap:8px;background:#131c36;border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;font-weight:750}
+.order-item .avatar{width:30px;height:30px;border-radius:10px;font-size:14px}
+.order-item.starter{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,87,.25)}
+.vote-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#151f3c;border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin:9px 0;font-weight:800;font-size:17px;transition:.15s}
+.vote-btn:active{transform:scale(.985)}
+.vote-btn.selected{border-color:var(--danger);background:#33192b;box-shadow:0 0 0 2px rgba(255,77,103,.25)}
+.vote-btn .count{margin-left:auto;background:#2a3555;border-radius:999px;padding:4px 13px;font-size:15px}
+.score-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid rgba(43,55,96,.6)}
+.score-row:last-child{border-bottom:0}
+.score-row .pts{margin-left:auto;font-weight:950;font-size:19px}
+.medal{font-size:20px;width:30px;text-align:center}
+.result-emoji{font-size:76px;text-align:center;animation:pop .5s ease both}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111a30;border:1px solid #3a4669;padding:13px 18px;border-radius:13px;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-weight:700}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.shake{animation:shake .35s ease}
+.rules li{margin:7px 0;line-height:1.5;color:#d7def5}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+@media(max-width:430px){.opt-grid{grid-template-columns:1fr 1fr}.timer{font-size:54px}h1{font-size:26px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">🕵️ IMP<span>OSTOR</span></div>
+    <div class="tag">jogo de festa<br>3 a 20 jogadores</div>
+  </header>
+  <main id="app"></main>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+"use strict";
+/* ============ BANCO DE PALAVRAS: "palavra|dica vaga para o impostor" ============ */
+const DATA = {
+"Comidas":{emoji:"🍕",words:["Pizza|Combina com sexta à noite","Hambúrguer|Coisa de lanchonete movimentada","Sushi|Bom para ocasião especial","Churrasco|Reúne gente no fim de semana","Brigadeiro|Lembra festa de criança","Coxinha|Lanche rápido do dia a dia","Feijoada|Combina com almoço sem pressa","Lasanha|Bom para dividir com família","Sorvete|Refresca em dia quente","Chocolate|Muita gente guarda em casa","Pipoca|Combina com programa em casa","Bolo de aniversário|Aparece em dia de festa","Açaí|Combina com tarde quente","Tapioca|Coisa leve do dia a dia","Pastel|Lanche de rua bem popular","Esfiha|Bom para pedir com amigos","Strogonoff|Almoço de família no domingo","Macarrão|Todo mundo sabe fazer em casa","Salada|Combina com dia leve","Omelete|Resolve uma refeição rápida","Panqueca|Lembra almoço feito em casa","Pão de queijo|Combina com visita em casa","Churros|Coisa de feira e festa","Espetinho|Aparece em encontro com amigos","Moqueca|Bom para almoço especial","Vatapá|Lembra comida de festa popular","Pamonha|Coisa de época de festa","Canjica|Aparece em festa de inverno","Quindim|Doce de vitrine de padaria","Pudim|Sobremesa clássica de domingo","Mousse de maracujá|Fecha bem um almoço","Suco de laranja|Combina com manhã cedo","Café|Faz parte da rotina diária","Milkshake|Coisa de passeio no shopping","Vitamina de banana|Combina com manhã em casa","Farofa|Acompanha almoço em família","Vinagrete|Aparece em encontro de amigos","Maionese de batata|Clássico de almoço reunido","Arroz carreteiro|Comida forte para muita gente","Bobó de camarão|Prato de ocasião especial"]},
+"Lugares":{emoji:"📍",words:["Praia|Lugar de ir com família","Escola|Faz parte da infância","Hospital|Lugar de movimento o dia todo","Cinema|Programa bom para fim de semana","Shopping|Passeio em dia de chuva","Aeroporto|Lugar de despedidas e reencontros","Restaurante|Bom para comemorar alguma coisa","Academia|Muita gente vai depois do trabalho","Parque|Bom para passeio tranquilo","Piscina|Combina com dia de calor","Montanha|Longe do barulho da cidade","Floresta|Lugar bem longe da cidade","Deserto|Paisagem bem diferente do comum","Castelo|Parece coisa de filme antigo","Fazenda|Bom para passar fim de semana","Biblioteca|Lugar bem tranquilo da cidade","Museu|Passeio bom para dia nublado","Teatro|Programa para noite especial","Estádio|Lugar de muita gente reunida","Mercado|Faz parte da rotina semanal","Padaria|Parada rápida de manhã cedo","Farmácia|Lugar que resolve emergência","Banco|Lugar de fila em dia útil","Correio|Resolve coisa durante a semana","Igreja|Lugar de encontro da comunidade","Cemitério|Lugar bem silencioso e tranquilo","Zoológico|Passeio clássico com crianças","Aquário|Passeio bom para família toda","Parque de diversões|Programa de férias das crianças","Circo|Diversão para família toda","Hotel|Lugar de passagem em viagem","Motel|Fica perto de estrada movimentada","Camping|Programa para fugir da cidade","Ilha|Destino bom para férias","Cachoeira|Passeio em dia quente","Gruta|Lugar curioso para visitar","Farol|Fica em lugar bem afastado","Porto|Lugar movimentado de madrugada","Estação de trem|Lugar de gente com pressa","Rodoviária|Lugar de despedidas e chegadas","Delegacia|Lugar sério da cidade","Quartel|Lugar bem organizado e fechado","Universidade|Faz parte da vida adulta jovem","Creche|Lugar movimentado de manhã cedo","Asilo|Lugar de rotina bem calma","Salão de beleza|Muita gente vai no sábado","Barbearia|Lugar de conversa e espera","Oficina mecânica|Lugar de resolver problema chato","Posto de gasolina|Parada rápida durante viagem","Lava-rápido|Resolve em pouco tempo"]},
+"Profissões":{emoji:"👩‍⚕️",words:["Médico|Usa roupa de trabalho","Professor|Trabalha com muita gente","Bombeiro|Trabalha em equipe sempre","Policial|Usa uniforme no trabalho","Dentista|Precisa de muita paciência","Engenheiro|Estudou bastante para trabalhar","Advogado|Trabalha bastante em escritório","Cozinheiro|Trabalha em pé por horas","Garçom|Lida com público todo dia","Motorista|Passa horas sentado trabalhando","Piloto|Usa uniforme bem arrumado","Astronauta|Trabalho bem raro de encontrar","Veterinário|Precisa gostar de cuidar","Enfermeiro|Trabalha em turnos variados","Farmacêutico|Estudou bastante na faculdade","Arquiteto|Trabalha muito no computador","Eletricista|Usa ferramentas no trabalho","Encanador|Resolve problema na casa dos outros","Pedreiro|Trabalha ao ar livre","Pintor|Trabalha com as mãos","Mecânico|Fica com a roupa suja","Cabeleireiro|Conversa bastante no trabalho","Manicure|Trabalha sentado por horas","Fotógrafo|Trabalha muito em eventos","Jornalista|Trabalha com prazos bem apertados","Ator|Aparece bastante na televisão","Cantor|Trabalha muito à noite","Dançarino|Precisa treinar o corpo todo dia","Jogador de futebol|Aparece na televisão toda semana","Árbitro|Trabalha em evento com público","Juiz|Trabalho bem sério e respeitado","Carteiro|Anda bastante durante o dia","Lixeiro|Acorda bem cedo para trabalhar","Entregador|Passa o dia na rua","Vendedor|Precisa conversar com cliente","Caixa de supermercado|Lida com público o dia todo","Segurança|Usa uniforme e crachá","Faxineiro|Trabalho bem cansativo fisicamente","Jardineiro|Trabalha ao ar livre todo dia","Pescador|Acorda antes do sol nascer","Agricultor|Trabalha longe da cidade","Cientista|Trabalha muito nos bastidores","Programador|Passa horas no computador","Designer|Trabalha muito no computador também","Youtuber|Trabalha de casa quase sempre","Influenciador|Aparece muito na tela do celular","Barbeiro|Conversa bastante com cliente","Tatuador|Precisa de mão bem firme","Padre|Fala para muita gente","Pastor|Fala para comunidade toda semana"]},
+"Animais":{emoji:"🦁",words:["Cachorro|Companhia comum dentro de casa","Gato|Muita gente tem em casa","Elefante|Aparece em desenho animado","Leão|Bicho famoso de desenho infantil","Tigre|É bem grandão e forte","Macaco|É rápido e difícil de pegar","Cavalo|Aparece em fazenda e sítio","Coelho|Bicho que criança acha fofo","Pinguim|Aparece em filme de criança","Golfinho|Todo mundo acha simpático","Tubarão|Dá medo em muita gente","Girafa|Aparece em livro infantil","Zebra|Bicho bem diferente de ver","Urso|É grandão e dá medo","Lobo|Aparece em história infantil","Raposa|Aparece em desenho animado também","Jacaré|Dá medo de chegar perto","Cobra|Muita gente tem medo","Águia|É difícil de ver de perto","Papagaio|Muita gente já viu em casa","Borboleta|Aparece em jardim florido","Abelha|É bem pequenininha e barulhenta","Formiga|Aparece em qualquer quintal","Aranha|Muita gente corre dela","Tartaruga|Bicho calmo e bem tranquilo","Sapo|Aparece em noite de chuva","Coruja|Aparece mais à noite","Morcego|Só aparece quando escurece","Esquilo|Aparece em desenho animado sempre","Canguru|Bicho de lugar bem longe","Coala|Parece bicho de pelúcia","Panda|Todo mundo acha muito fofo","Hipopótamo|É bem grandão e pesado","Rinoceronte|Bicho forte de lugar longe","Camelo|Aparece em filme de aventura","Vaca|Aparece em sítio e fazenda","Porco|Bicho comum de fazenda","Galinha|Aparece em quintal de interior","Pato|Aparece perto de lago tranquilo","Peixe dourado|Muita gente tem em casa também","Polvo|Bicho bem estranho de ver","Caranguejo|Aparece em passeio de férias","Estrela-do-mar|Coisa curiosa de ver de perto","Cavalo-marinho|Bicho bem pequenininho e diferente","Baleia|É enorme e difícil de ver","Foca|Todo mundo acha bem simpática","Lontra|Todo mundo acha bem fofa","Capivara|Aparece em parque da cidade","Onça-pintada|Dá medo só de pensar","Arara|Faz bastante barulho de manhã"]},
+"Objetos":{emoji:"🎒",words:["Mochila|Vai pra escola todo dia","Celular|Cabe no bolso","Computador|Fica em cima da mesa","Televisão|Reúne a família à noite","Cadeira|Tem em toda casa","Sofá|Lugar de descansar em casa","Geladeira|Fica na cozinha","Chuveiro|Fica no banheiro","Cama|Ocupa um canto do quarto","Relógio|Muita gente usa todo dia","Óculos|Acompanha a pessoa o dia todo","Guarda-chuva|Fica esquecido no canto","Violão|Aparece em roda de amigos","Microfone|Aparece em festa","Câmera|Vai junto em viagem","Espelho|Tem em quase todo banheiro","Tesoura|Cabe numa gaveta","Chave|Muita gente perde fácil","Carteira|Anda sempre com a pessoa","Bolsa|Sai de casa todo dia","Chapéu|Combina com dia de sol","Boné|Coisa de gente jovem","Tênis|Usa-se todo dia","Sandália|Coisa de dia quente","Escova de dentes|Usa-se de manhã","Toalha|É macia ao toque","Travesseiro|É macio e leve","Cobertor|Aparece mais no inverno","Ventilador|Faz barulho à noite","Ar-condicionado|Fica alto na parede","Fogão|Fica na cozinha","Micro-ondas|Coisa de cozinha moderna","Liquidificador|Fica na bancada da cozinha","Panela de pressão|Coisa de almoço em família","Vassoura|Fica num canto da casa","Aspirador de pó|Fica guardado no armário","Martelo|É pesado pra segurar","Furadeira|Faz bastante barulho","Lanterna|Aparece em acampamento","Vela|É pequena e leve","Isqueiro|Cabe na palma da mão","Bateria|É pequena e pesada","Carregador|Muita gente esquece em viagem","Fone de ouvido|Vai junto no ônibus","Controle remoto|Some fácil dentro de casa","Videogame|Coisa de fim de semana","Skate|Coisa de adolescente","Patins|Coisa de criança e adolescente","Bola|Aparece no fim de semana","Baralho|Reúne amigos em volta","Dado|É bem pequenininho"]},
+"Filmes e Séries":{emoji:"🎬",words:["Titanic|Filme pra chorar junto","Avatar|Filme de ficção bem famoso","Matrix|Ficção que virou clássico","O Rei Leão|Animação que todo mundo conhece","Toy Story|Filme pra ver em família","Shrek|Animação engraçada pra família","Frozen|Crianças adoram esse filme","Vingadores|Tem muita ação","Homem-Aranha|Filme de herói bem famoso","Batman|Clima bem sombrio","Superman|Clássico que todo mundo conhece","Coringa|Filme pesado pra adulto","Harry Potter|Muita gente cresceu assistindo","Senhor dos Anéis|Filme bem longo pra maratonar","Jurassic Park|Clássico dos anos noventa","Star Wars|Ficção famosa no mundo todo","Piratas do Caribe|Filme de aventura divertido","Rocky|Clássico antigo bem famoso","Crepúsculo|Romance que fez sucesso","Interestelar|Ficção pra pensar bastante","Deadpool|Comédia de ação pra adulto","John Wick|Tem muita ação","Transformers|Filme barulhento de ação","Stranger Things|Série pra maratonar","La Casa de Papel|Série que todo mundo comentou","Breaking Bad|Série famosa pra adulto","The Walking Dead|Série bem tensa","Game of Thrones|Série longa pra maratonar","Round 6|Série que viralizou muito","Wandinha|Série que a garotada ama","Peaky Blinders|Série de clima pesado","Friends|Série leve pra relaxar","The Office|Série engraçada pra maratonar","Supernatural|Série bem longa","Narcos|Série tensa pra adulto","Vikings|Série de época bem famosa","Cobra Kai|Série pra ver em família","Chaves|Passa na TV até hoje","Todo Mundo Odeia o Chris|Série engraçada da TV","Cidade de Deus|Filme brasileiro bem famoso","Tropa de Elite|Filme brasileiro de ação","Auto da Compadecida|Filme brasileiro engraçado","Minha Mãe é uma Peça|Comédia brasileira pra família","De Pernas pro Ar|Comédia brasileira pra adulto","Se Eu Fosse Você|Comédia brasileira leve","Velozes e Furiosos|Tem muita ação","Missão Impossível|Filme de ação bem famoso","007|Clássico de ação antigo","Esqueceram de Mim|Clássico pra ver em família","Procurando Nemo|Animação pra criança pequena"]},
+"Esportes":{emoji:"⚽",words:["Futebol|Muita gente assiste junto","Basquete|Joga-se com amigos","Vôlei|Combina com fim de semana","Tênis|Precisa de treino e paciência","Natação|Faz bem pra saúde","Boxe|Precisa de muito preparo físico","Corrida|Dá pra fazer sozinho","Ciclismo|Combina com ar livre","Skate|Coisa de gente jovem","Surfe|Combina com verão","Judô|Crianças aprendem desde cedo","Karatê|Tem muita disciplina","Capoeira|É bem brasileiro","Ginástica|Precisa de muita flexibilidade","Atletismo|Aparece nas Olimpíadas","Handebol|Joga-se em equipe","Futsal|Muito jogado na escola","Beach tennis|Virou febre recentemente","Futevôlei|Combina com dia de sol","Golfe|Esporte bem tranquilo","Boliche|Diversão com amigos","Sinuca|Combina com noite com amigos","Xadrez|Precisa pensar bastante","Dama|Jogo bem antigo","Pôquer|Joga-se sentado com amigos","Escalada|Dá um frio na barriga","Mergulho|Combina com férias","Paraquedismo|Só pra quem tem coragem","Esqui|Precisa de equipamento caro","Patinação no gelo|É bonito de assistir","Hóquei|É pouco conhecido no Brasil","Beisebol|É famoso em outro país","Futebol americano|Muita gente assiste junto","Rúgbi|É bem cansativo","Tênis de mesa|Dá pra jogar em casa","Badminton|Pouca gente conhece aqui","Arco e flecha|Precisa de muita concentração","Esgrima|É esporte olímpico antigo","Levantamento de peso|Precisa de muita força","Crossfit|Treino que cansa muito","Musculação|Muita gente faz por saúde","Pilates|Faz bem pra postura","Ioga|Ajuda a relaxar","Dança|Faz bem pro humor","Maratona|Precisa de muito fôlego","Triatlo|É bem puxado fisicamente","Motocross|É esporte radical","Fórmula 1|Passa na TV no domingo","Kart|Diversão com amigos","Paintball|Brincadeira de adulto com amigos"]},
+"Tecnologia":{emoji:"💻",words:["Smartphone|Cabe no bolso","Notebook|Vai junto pra faculdade","Tablet|Muita criança usa","Smartwatch|Acompanha a pessoa o dia todo","Inteligência artificial|Todo mundo fala disso hoje","Robô|Parece coisa de filme","Drone|É coisa moderna e cara","Impressora 3D|Pouca gente tem em casa","Realidade virtual|Diversão de gente jovem","Wi-Fi|Não dá pra ver","Bluetooth|Coisa invisível do dia a dia","Aplicativo|Tem de todo tipo","Rede social|Muita gente perde tempo nisso","WhatsApp|Usa-se todo dia","Instagram|Todo mundo tem conta","TikTok|A garotada adora","YouTube|Dá pra passar horas nisso","Google|Todo mundo usa todo dia","E-mail|Coisa de trabalho","Senha|Todo mundo esquece às vezes","Vírus de computador|Dá dor de cabeça","Hacker|Muita gente tem medo","Nuvem|Não ocupa espaço em casa","Pendrive|É bem pequenininho","HD externo|Fica guardado numa gaveta","Mouse|Fica em cima da mesa","Teclado|Usa-se pra trabalhar","Monitor|Ocupa espaço na mesa","Webcam|Fica perto do computador","Microfone gamer|Coisa de quem joga","Headset|Coisa de quem joga","Console|Diversão em casa","Joystick|Fica na mão","Carregador sem fio|Fica do lado da cama","Power bank|Salva em viagem","GPS|Aparece em viagem de carro","Satélite|Fica bem longe da gente","Foguete|Custa muito caro","Carro elétrico|É coisa moderna","Painel solar|Coisa de casa moderna","Câmera de segurança|Fica ligada o dia todo","Fechadura digital|Coisa de casa moderna","Assistente virtual|Fica num canto da casa","Chatbot|Coisa nova que todo mundo testa","Streaming|Diversão do fim de semana","Podcast|Acompanha no caminho pro trabalho","E-book|Não ocupa espaço na estante","Código QR|Está em todo lugar hoje","Pix|Todo mundo usa hoje"]},
+"Natureza":{emoji:"🌳",words:["Árvore|Aparece em foto de parque","Flor|Muita gente gosta de ver","Rio|Muda a paisagem do lugar","Mar|Combina com férias de verão","Lago|Lugar bom para descansar","Cachoeira|Passeio de fim de semana","Montanha|Vista bonita de longe","Vulcão|Impressiona quem vê de perto","Terremoto|Assusta todo mundo de repente","Chuva|Muda os planos do dia","Neve|Coisa rara por aqui","Gelo|Aparece mais no inverno","Sol|Todo mundo sente falta","Lua|Aparece em foto da noite","Estrela|Difícil contar quantas tem","Nuvem|Todo mundo olha pra cima","Arco-íris|Aparece de vez em quando","Relâmpago|Dura bem pouquinho tempo","Trovão|Faz criança se assustar","Vento|Muda a sensação do dia","Furacão|Vira notícia no mundo todo","Praia|Lugar cheio no verão","Ilha|Destino de viagem dos sonhos","Floresta Amazônica|Todo brasileiro já ouviu falar","Deserto do Saara|Fica bem longe daqui","Polo Norte|Quase ninguém conhece pessoalmente","Geleira|Impressiona pelo tamanho","Caverna|Lugar que dá um friozinho","Pedra|Tem em todo canto","Areia|Aparece muito no verão","Terra|Suja a mão de criança","Grama|Bom para sentar e descansar","Folha|Muda com a estação do ano","Semente|Coisa bem pequenininha","Raiz|Quase ninguém presta atenção","Fruta|Combina com dia quente","Cacto|Tem gente que coleciona","Bambu|Coisa de quintal de vó","Palmeira|Combina com paisagem de férias","Pinheiro|Aparece em lugar bem frio","Rosa|Muita gente planta em casa","Girassol|Chama atenção de longe","Orquídea|Presente que mãe adora","Hortelã|Tem cheiro bem marcante","Manjericão|Coisa de cozinha de vó","Cogumelo|Tem gente que tem medo","Musgo|Passa despercebido quase sempre","Coral|Tem cor bem chamativa","Concha|Criança adora guardar de lembrança","Pérola|Coisa pequena e valiosa"]},
+"Escola":{emoji:"🎒",words:["Caderno|Todo aluno já teve um","Lápis|Some fácil na mochila","Caneta|Sempre tem alguém pedindo emprestado","Borracha|Coisa pequena que some sempre","Régua|Fica esquecida na mochila","Mochila escolar|Pesa mais do que deveria","Livro didático|Ocupa espaço pra caramba","Prova|Deixa todo mundo nervoso","Recreio|Hora que passa voando","Merenda|Todo mundo espera ansioso","Quadro negro|Todo mundo já olhou pra isso","Giz|Suja a mão de quem usa","Carteira escolar|Lugar de passar horas","Uniforme|Tem gente que reclama todo dia","Boletim|Chega e dá um friozinho","Trabalho em grupo|Sempre sobra pra alguém","Apresentação|Dá vergonha em muita gente","Biblioteca escolar|Nem todo aluno frequenta","Laboratório|Aula que sai do comum","Quadra|Lugar de gastar energia","Formatura|Dia de foto pra todo lado","Vestibular|Preocupa quem está terminando","ENEM|Todo mundo fala nessa época","Matemática|Divide opiniões na turma","Português|Tem gente que ama, outros fogem","História|Muita coisa pra decorar","Geografia|Aula que rende boas conversas","Biologia|Assunto que desperta curiosidade","Química|Parece difícil pra muita gente","Física|Muita gente tem medo","Inglês|Útil fora da escola também","Artes|Aula mais leve da semana","Educação física|Dia de ir mais animado","Cola na prova|Todo mundo já pensou nisso","Faltar aula|Às vezes dá vontade","Detenção|Ninguém quer passar por isso","Diretoria|Lugar de resolver problema","Inspetor|Presença que muda o clima","Cantina|Lugar bem movimentado da escola","Ônibus escolar|Parte da rotina de muita criança","Estojo|Todo aluno já teve um","Apontador|Some sem ninguém ver","Tesoura sem ponta|Coisa de criança pequena","Cola bastão|Item básico da lista escolar","Cartolina|Compra de última hora","Glitter|Faz bagunça difícil de limpar","Maquete|Dá trabalho pra fazer","Feira de ciências|Movimenta a escola toda","Olimpíada de matemática|Só alguns alunos participam","Simulado|Dia longo pra todo mundo"]},
+"Festa":{emoji:"🎉",words:["Aniversário|Junta a família toda","Casamento|Todo mundo capricha no visual","Formatura|Dia de muita foto","Chá de bebê|Só vai quem é próximo","Chá revelação|Virou moda nos últimos anos","Carnaval|Muita gente espera o ano todo","Festa junina|Tem comida boa demais","Natal|Época de reunir todo mundo","Ano Novo|Noite que vira madrugada","Páscoa|Criança adora essa época","Halloween|Coisa mais de criança e jovem","Dia das Mães|Almoço em família garantido","Dia dos Pais|Família se reúne pra almoçar","Dia dos Namorados|Data que movimenta o comércio","Balada|Coisa de gente jovem","Show|Junta uma multidão animada","Festival|Dura o dia todo","Churrasco de domingo|Programa clássico de fim de semana","Piquenique|Programa tranquilo ao ar livre","Acampamento|Programa pra sair da rotina","Piscina party|Combina com dia de calor","Festa à fantasia|Todo mundo entra no clima","Baile de máscaras|Coisa mais elegante e rara","Karaokê|Rende risada garantida","Bingo|Programa bem tranquilo","Amigo secreto|Tradição de fim de ano","Brigadeiro de festa|Some rapidinho da mesa","Bolo com velinhas|Momento que todo mundo espera","Balão|Deixa o lugar mais alegre","Confete|Faz bagunça boa no chão","Serpentina|Depois sobra bagunça pra limpar","DJ|Anima a noite toda","Pista de dança|Onde a galera se junta","Open bar|Coisa só pra adulto","Buffet|Todo mundo sai satisfeito","Lembrancinha|Detalhe que todo mundo guarda","Convite|Mostra quem foi lembrado","Lista de presentes|Coisa de festa mais organizada","Madrinha|Parte importante de um dia especial","Padrinho|Não pode faltar no grande dia","Buquê|Detalhe bonito nas fotos","Valsa|Coisa de festa mais tradicional","Samba|Ritmo que anima qualquer festa","Forró|Muita gente dança junto","Funk|Divide opiniões na festa","Sertanejo|Toca em quase toda festa","Rock|Nem todo mundo curte","MPB|Clima mais tranquilo pra ouvir","Pagode|Galera canta junto","Axé|Energia lá em cima"]},
+"Transporte":{emoji:"🚗",words:["Carro|Usa-se pra ir trabalhar","Moto|Economiza tempo na cidade","Bicicleta|Coisa de fim de semana","Ônibus|Muita gente usa junto","Metrô|Usa-se todo dia","Trem|Cabe muita gente dentro","Avião|Coisa de férias","Helicóptero|Gasta bastante dinheiro","Navio|Ocupa bastante espaço","Barco|Combina com dia de sol","Lancha|Coisa de passeio","Jet ski|Dá frio na barriga","Caminhão|Vê-se muito na estrada","Trator|Coisa do interior","Ambulância|Coisa de trabalho","Viatura|Tem em quase toda cidade","Caminhão de bombeiros|Crianças costumam adorar","Táxi|Precisa esperar chegar","Uber|Coisa bem moderna","Patinete|Coisa de criança","Skate elétrico|Precisa de equilíbrio","Hoverboard|Raro de ver por aí","Balão de ar quente|Dá frio na barriga","Paraquedas|Coisa de aventura","Foguete espacial|Aparece muito em filme","Submarino|Raro de ver por aí","Iate|Sonho de muita gente","Canoa|Cansa um pouco usar","Jangada|Coisa de antigamente","Carroça|Coisa do interior","Charrete|Coisa de passeio","Teleférico|Crianças costumam adorar","Elevador|Usa-se todo dia","Escada rolante|Tem em quase toda cidade","Esteira de aeroporto|Coisa de lugar movimentado","Carro de corrida|Barulhento que só","Fusca|Memória afetiva de família","Kombi|Cabe a família toda","Picape|Coisa de trabalho","SUV|Sonho de muita gente","Conversível|Combina com dia de sol","Limousine|Gasta bastante dinheiro","Ônibus de viagem|Aparece em viagem longa","Van escolar|Usa-se em dia útil","Mototáxi|Economiza tempo na cidade","Balsa|Muita gente usa junto","Catamarã|Coisa de férias","Veleiro|Coisa de passeio","Caiaque|Precisa de equilíbrio","Stand up paddle|Combina com dia de sol"]},
+"Casa":{emoji:"🏠",words:["Sala de estar|Recebe visitas aqui","Cozinha|Lugar bem movimentado","Banheiro|Usa-se todo dia","Quarto|Lugar de descansar","Varanda|Coisa de fim de semana","Quintal|Memória boa de infância","Garagem|Ocupa bastante espaço","Telhado|Vê-se lá da rua","Porta|Tem em quase toda casa","Janela|Deixa a casa bonita","Escada|Lugar bem movimentado","Sofá|Lugar de descansar","Mesa de jantar|Família reunida aqui","Cadeira|Tem em quase toda casa","Armário|Ajuda na organização","Guarda-roupa|Ocupa bastante espaço","Cômoda|Ajuda na organização","Espelho do banheiro|Usa-se todo dia","Box do chuveiro|Tem contato com água","Privada|Tem em quase toda casa","Pia|Usa-se todo dia","Fogão|Tem cheiro bom perto","Forno|Coisa de fim de semana","Geladeira|Precisa de eletricidade","Freezer|Precisa de eletricidade","Máquina de lavar|Faz barulho conhecido","Secadora|Precisa de eletricidade","Ferro de passar|Coisa de adulto","Aspirador|Coisa de limpeza","Vassoura|Coisa de limpeza","Rodo|Tem contato com água","Balde|Ajuda em várias tarefas","Escada de mão|Coisa de adulto","Caixa de ferramentas|Ajuda em várias tarefas","Lâmpada|Usa-se mais à noite","Abajur|Deixa o ambiente aconchegante","Cortina|Deixa a casa bonita","Tapete|Deixa o ambiente aconchegante","Quadro na parede|Deixa a casa bonita","Planta em vaso|Precisa de cuidado constante","Aquário doméstico|Precisa de cuidado constante","Casinha de cachorro|Fica do lado de fora","Rede de dormir|Lugar de descansar","Churrasqueira|Família reunida aqui","Piscina de plástico|Crianças adoram isso","Caixa d'água|Precisa de manutenção","Antena|Vê-se lá da rua","Portão|Fica do lado de fora","Cerca|Precisa de manutenção","Campainha|Faz barulho conhecido"]},
+"Brasil":{emoji:"🇧🇷",words:["Carnaval do Rio|Reúne muita gente","Cristo Redentor|Muita gente tira foto","Pão de Açúcar|Aparece em cartão-postal","Praia de Copacabana|Combina com verão","Foz do Iguaçu|Lugar de viagem dos sonhos","Amazônia|Orgulho de muita gente","Pantanal|Muita gente tira foto","Lençóis Maranhenses|Aparece em cartão-postal","Fernando de Noronha|Lugar de viagem dos sonhos","Salvador|Combina com verão","Pelourinho|Muita gente tira foto","Ouro Preto|Aparece em cartão-postal","Brasília|Aparece muito na televisão","São Paulo|Coisa de cidade grande","Avenida Paulista|Reúne muita gente","Maracanã|Barulho e animação","Seleção brasileira|Orgulho de muita gente","Pelé|Todo mundo conhece","Samba|Coisa de festa","Bossa nova|Orgulho de muita gente","Forró|Barulho e animação","Frevo|Coisa de festa","Capoeira|Tradição bem antiga","Feijoada|Come-se com a família","Açaí na tigela|Alívio no calor","Pão de queijo|Tem cheiro bom","Brigadeiro|Coisa de infância","Coxinha|Muita gente não resiste","Pastel de feira|Coisa de fim de semana","Churrasco gaúcho|Come-se com a família","Moqueca baiana|Tem cheiro bom","Tapioca|Coisa de todo dia","Caipirinha|Coisa de adulto","Guaraná|Coisa de infância","Festa junina|Tradição bem antiga","Quadrilha|Crianças também participam","Boi Bumbá|Reúne muita gente","Círio de Nazaré|Tradição bem antiga","Réveillon de Copacabana|Aparece muito na televisão","Novela das nove|Memória afetiva de família","Jeitinho brasileiro|Todo mundo já fez","Pix|Coisa de todo dia","Motoboy|Coisa de cidade grande","Feira livre|Coisa de fim de semana","Boteco|Reúne os amigos","Praia lotada no verão|Coisa de fim de semana","Engarrafamento|Reclamação bem comum","Chuva de verão|Chega de repente","Calor de 40 graus|Reclamação bem comum","Ar-condicionado no máximo|Alívio no calor","Futebol de várzea|Reúne os amigos"]}
+};
+
+/* ============ ESTADO ============ */
+const COLORS=["#7c5cff","#00a8cc","#ff4d67","#25d07c","#f59e0b","#ec4899","#06b6d4","#84cc16","#f97316","#8b5cf6","#14b8a6","#eab308","#ef4444","#3b82f6","#a855f7","#22c55e","#f43f5e","#0ea5e9","#d946ef","#65a30d"];
+const $=s=>document.querySelector(s);
+const app=$("#app");
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+function beep(f=660,d=.12){try{const ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);}catch(e){}}
+function buzz(p=[60]){if(navigator.vibrate)navigator.vibrate(p);}
+
+let S={
+  players:["Jogador 1","Jogador 2","Jogador 3","Jogador 4"],
+  impostors:1, hint:true, minutes:3, voteMode:"secret", shuffleOrder:true, guess:true,
+  categories:Object.keys(DATA),
+  scores:{}, round:0, usedWords:[]
+};
+try{const saved=JSON.parse(localStorage.getItem("impostor-v2")||"null");if(saved&&Array.isArray(saved.players))S={...S,...saved,categories:(saved.categories||[]).filter(c=>DATA[c]).length?saved.categories.filter(c=>DATA[c]):Object.keys(DATA)};}catch(e){}
+let G=null; // estado da rodada
+function save(){try{localStorage.setItem("impostor-v2",JSON.stringify({players:S.players,impostors:S.impostors,hint:S.hint,minutes:S.minutes,voteMode:S.voteMode,shuffleOrder:S.shuffleOrder,guess:S.guess,categories:S.categories,scores:S.scores,round:S.round,usedWords:S.usedWords.slice(-300)}));}catch(e){}}
+function maxImpostors(){return Math.max(1,Math.min(3,Math.floor((S.players.length-1)/2)));}
+function avatar(name,i,size){const initial=(name||"?").trim().charAt(0).toUpperCase()||"?";return `<span class="avatar" style="background:${COLORS[i%COLORS.length]}${size?`;width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px`:""}">${esc(initial)}</span>`;}
+function totalWords(){return Object.values(DATA).reduce((n,c)=>n+c.words.length,0);}
+
+/* ============ TELA INICIAL / CONFIGURAÇÃO ============ */
+function screenSetup(){
+  stopTimer();
+  S.impostors=Math.min(S.impostors,maxImpostors());
+  const catChips=Object.keys(DATA).map(c=>`<button class="chip ${S.categories.includes(c)?"active":""}" data-cat="${esc(c)}">${DATA[c].emoji} ${esc(c)}</button>`).join("");
+  const playerRows=S.players.map((p,i)=>`
+    <div class="player-row">${avatar(p,i)}<input type="text" maxlength="24" value="${esc(p)}" data-player="${i}" placeholder="Nome do jogador ${i+1}" autocomplete="off">
+    ${S.players.length>3?`<button class="icon-btn" data-remove="${i}" aria-label="Remover">✕</button>`:""}</div>`).join("");
+  const hasScores=Object.values(S.scores).some(v=>v>0);
+  app.innerHTML=`<section class="screen">
+    <div class="card center">
+      <div class="hero-emoji">🕵️</div>
+      <h1>Quem é o impostor?</h1>
+      <p class="muted">Todos recebem a mesma palavra secreta — menos o impostor. Descrevam, desconfiem, votem e desmascarem o infiltrado!</p>
+      <p class="small muted">${Object.keys(DATA).length} categorias • ${totalWords()} palavras com dicas</p>
+    </div>
+    <div class="card">
+      <h2>👥 Jogadores <span class="muted small">(${S.players.length})</span></h2>
+      <div id="players">${playerRows}</div>
+      ${S.players.length<20?`<button class="btn secondary" id="addPlayer">+ Adicionar jogador</button>`:""}
+    </div>
+    <div class="card">
+      <h2>⚙️ Configurações</h2>
+      <h3>🕵️ Número de impostores</h3>
+      <div class="stepper"><button id="impMinus" aria-label="Menos">−</button><div class="val">${S.impostors}</div><button id="impPlus" aria-label="Mais">+</button></div>
+      <p class="small muted">Máximo de ${maxImpostors()} com ${S.players.length} jogadores.</p>
+      <h3>⏱️ Tempo de discussão</h3>
+      <div class="opt-grid" id="timeOpts">
+        ${[1,2,3,5].map(m=>`<button class="opt ${S.minutes===m?"active":""}" data-min="${m}"><b>${m} min</b><small>${m===1?"relâmpago":m===2?"rápido":m===3?"clássico":"sem pressa"}</small></button>`).join("")}
+      </div>
+      <h3>🗳️ Votação</h3>
+      <div class="opt-grid" id="voteOpts">
+        <button class="opt ${S.voteMode==="secret"?"active":""}" data-vote="secret"><b>🤫 Secreta</b><small>Cada um vota passando o celular</small></button>
+        <button class="opt ${S.voteMode==="open"?"active":""}" data-vote="open"><b>📢 Aberta</b><small>Contagem de votos na tela</small></button>
+      </div>
+      <div style="margin-top:8px">
+        ${switchRow("hint","💡 Dica para o impostor","Ele recebe uma dica vaga da palavra")}
+        ${switchRow("shuffleOrder","🔀 Embaralhar ordem de fala","Quem começa é sorteado a cada rodada")}
+        ${switchRow("guess","🎯 Impostor pode adivinhar","Se descoberto, tenta acertar a palavra para roubar a vitória")}
+      </div>
+    </div>
+    <div class="card">
+      <h2>🗂️ Categorias</h2>
+      <div class="row" style="margin-bottom:12px"><button class="btn secondary" id="allCats" style="margin-top:0">Selecionar todas</button><button class="btn secondary" id="noCats" style="margin-top:0">Limpar</button></div>
+      <div class="chips">${catChips}</div>
+    </div>
+    <button class="btn" id="start" style="font-size:19px;padding:19px">▶️ Começar rodada ${S.round+1}</button>
+    ${hasScores?`<button class="btn secondary" id="showScores">🏆 Ver placar acumulado</button>`:""}
+    <button class="btn ghost" id="howto">📖 Como jogar</button>
+  </section>`;
+  document.querySelectorAll("[data-player]").forEach(inp=>inp.addEventListener("input",e=>{S.players[+e.target.dataset.player]=e.target.value;save();}));
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{readNames();S.players.splice(+b.dataset.remove,1);save();screenSetup();});
+  const add=$("#addPlayer");if(add)add.onclick=()=>{readNames();S.players.push("Jogador "+(S.players.length+1));save();screenSetup();const inputs=document.querySelectorAll("[data-player]");const last=inputs[inputs.length-1];last.focus();last.select();};
+  $("#impMinus").onclick=()=>{readNames();S.impostors=Math.max(1,S.impostors-1);save();screenSetup();};
+  $("#impPlus").onclick=()=>{readNames();S.impostors=Math.min(maxImpostors(),S.impostors+1);save();screenSetup();};
+  document.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>{readNames();S.minutes=+b.dataset.min;save();screenSetup();});
+  document.querySelectorAll("[data-vote]").forEach(b=>b.onclick=()=>{readNames();S.voteMode=b.dataset.vote;save();screenSetup();});
+  document.querySelectorAll("[data-switch]").forEach(b=>b.onclick=()=>{readNames();const k=b.dataset.switch;S[k]=!S[k];save();screenSetup();});
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{readNames();const c=b.dataset.cat;S.categories=S.categories.includes(c)?S.categories.filter(x=>x!==c):[...S.categories,c];save();screenSetup();});
+  $("#allCats").onclick=()=>{readNames();S.categories=Object.keys(DATA);save();screenSetup();};
+  $("#noCats").onclick=()=>{readNames();S.categories=[];save();screenSetup();};
+  $("#start").onclick=startRound;
+  const sc=$("#showScores");if(sc)sc.onclick=()=>screenScores(false);
+  $("#howto").onclick=screenHowto;
+}
+function switchRow(key,title,desc){return `<div class="switch-row"><div><b>${title}</b><div class="small muted">${desc}</div></div><button class="switch ${S[key]?"on":""}" data-switch="${key}" aria-label="${title}"></button></div>`;}
+function readNames(){document.querySelectorAll("[data-player]").forEach(inp=>{S.players[+inp.dataset.player]=inp.value;});}
+function screenHowto(){
+  app.innerHTML=`<section class="screen"><div class="card">
+    <div class="hero-emoji">📖</div><h2 class="center">Como jogar</h2>
+    <ol class="rules">
+      <li><b>Revelação:</b> passem o celular de mão em mão. Cada jogador vê secretamente a palavra — o impostor vê apenas que é o impostor (e uma dica, se o modo estiver ligado).</li>
+      <li><b>Discussão:</b> na ordem indicada, cada um diz <b>uma palavra ou frase curta</b> relacionada à palavra secreta, sem entregar o jogo. O impostor tenta blefar!</li>
+      <li><b>Desconfiança:</b> quem falou algo estranho? Quem foi genérico demais? Debatam até o timer acabar.</li>
+      <li><b>Votação:</b> todos votam em quem acham que é o impostor. O mais votado é revelado.</li>
+      <li><b>Pontuação:</b> se a turma acerta, cada inocente ganha <b>+2</b> (e quem votou certo, <b>+1</b> extra). Se o impostor escapa, ele ganha <b>+3</b>. Se descoberto ele adivinhar a palavra, rouba a vitória e ganha <b>+3</b>.</li>
+    </ol>
+    <button class="btn" onclick="screenSetup()">Entendi, bora jogar!</button>
+  </div></section>`;
+}
+
+/* ============ RODADA ============ */
+function pickWord(){
+  let pool=[];
+  S.categories.forEach(c=>DATA[c].words.forEach(w=>{const [word,hint]=w.split("|");pool.push({cat:c,word,hint});}));
+  const fresh=pool.filter(p=>!S.usedWords.includes(norm(p.word)));
+  const list=fresh.length?fresh:pool;
+  const pick=list[Math.floor(Math.random()*list.length)];
+  S.usedWords.push(norm(pick.word));if(S.usedWords.length>300)S.usedWords=S.usedWords.slice(-300);
+  return pick;
+}
+function startRound(){
+  readNames();
+  S.players=S.players.map((p,i)=>p.trim()||("Jogador "+(i+1)));
+  const names=S.players.map(norm);
+  if(new Set(names).size!==names.length){toast("⚠️ Tem nomes repetidos! Troque para não confundir.");return;}
+  if(!S.categories.length){toast("⚠️ Selecione pelo menos uma categoria.");return;}
+  S.impostors=Math.min(S.impostors,maxImpostors());
+  S.round++;
+  const secret=pickWord();
+  const impostorIdx=new Set(shuffle(S.players.map((_,i)=>i)).slice(0,S.impostors));
+  let order=S.players.map((_,i)=>i);
+  if(S.shuffleOrder)order=shuffle(order);
+  G={secret,impostorIdx,order,revealPos:0,votes:{},voterPos:0,openCounts:{},tied:null,caught:null,guessed:null,scored:false};
+  S.players.forEach(p=>{if(!(p in S.scores))S.scores[p]=0;});
+  save();beep(880,.15);buzz([50]);
+  screenReveal();
+}
+function progressBar(done,total){return `<div class="progress"><div style="width:${Math.round(done/total*100)}%"></div></div>`;}
+function screenReveal(){
+  const i=G.order[G.revealPos],name=S.players[i];
+  app.innerHTML=`<section class="screen"><div class="card center">
+    <p class="muted small">RODADA ${S.round} • REVELAÇÃO ${G.revealPos+1} DE ${S.players.length}</p>
+    ${progressBar(G.revealPos,S.players.length)}
+    <div style="display:flex;justify-content:center;margin:10px 0">${avatar(name,i,84)}</div>
+    <h1>Passe o celular para<br><span class="blue">${esc(name)}</span></h1>
+    <p class="muted">Só ${esc(name)} pode olhar agora! 👀</p>
+    <button class="btn" id="revealBtn">👁️ Sou ${esc(name)}, revelar</button>
+    <button class="btn ghost" id="quitRound">Cancelar rodada</button>
+  </div></section>`;
+  $("#revealBtn").onclick=()=>screenSecret(i);
+  $("#quitRound").onclick=()=>{if(confirm("Cancelar esta rodada?"))screenSetup();};
+}
+function screenSecret(i){
+  const name=S.players[i],isImp=G.impostorIdx.has(i);
+  const inner=isImp?`
+      <div class="big-emoji">🕵️</div>
+      <div class="word red">VOCÊ É O IMPOSTOR!</div>
+      <span class="cat-pill">${DATA[G.secret.cat].emoji} Categoria: ${esc(G.secret.cat)}</span>
+      ${S.hint?`<div class="hint-box">💡 Dica: ${esc(G.secret.hint)}</div>`:`<p class="muted">Sem dica desta vez. Boa sorte no blefe! 😏</p>`}
+      <p class="muted small">Ouça as descrições, finja que sabe e não seja descoberto.</p>`
+    :`
+      <div class="big-emoji">${DATA[G.secret.cat].emoji}</div>
+      <span class="cat-pill">Categoria: ${esc(G.secret.cat)}</span>
+      <div class="word">${esc(G.secret.word)}</div>
+      <p class="muted small">Descreva sem entregar a palavra. Cuidado: o impostor está ouvindo!</p>`;
+  app.innerHTML=`<section class="screen"><div class="card">
+    <p class="muted small center">${esc(name)}, seu segredo:</p>
+    <div class="secret">${inner}</div>
+    <button class="btn" id="hideBtn">🙈 Entendi, esconder</button>
+  </div></section>`;
+  buzz(isImp?[80,60,80]:[50]);beep(isImp?320:760,.15);
+  $("#hideBtn").onclick=()=>{
+    G.revealPos++;
+    if(G.revealPos<S.players.length)screenReveal();else screenDiscussion();
+  };
+}
+
+/* ============ DISCUSSÃO ============ */
+let timerInt=null,secondsLeft=0,timerRunning=false;
+function stopTimer(){if(timerInt)clearInterval(timerInt);timerInt=null;timerRunning=false;}
+function fmtTime(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function screenDiscussion(){
+  const starter=G.order[0];
+  const orderHtml=G.order.map((i,pos)=>`<span class="order-item ${pos===0?"starter":""}">${avatar(S.players[i],i,30)} ${esc(S.players[i])}${pos===0?" 🎤":""}</span>`).join("");
+  secondsLeft=S.minutes*60;
+  app.innerHTML=`<section class="screen"><div class="card center">
+    <p class="muted small">RODADA ${S.round} • DISCUSSÃO</p>
+    <span class="cat-pill">${DATA[G.secret.cat].emoji} Categoria: ${esc(G.secret.cat)}</span>
+    <h2 style="margin-top:14px"><span class="gold">${esc(S.players[starter])}</span> começa!</h2>
+    <p class="muted">Ordem de fala (uma dica curta por vez, sem repetir):</p>
+    <div class="order-list">${orderHtml}</div>
+    <div class="timer" id="timer">${fmtTime(secondsLeft)}</div>
+    <div class="row">
+      <button class="btn secondary" id="timerBtn" style="margin-top:0">⏸️ Pausar</button>
+      <button class="btn secondary" id="timerReset" style="margin-top:0">↺ Reiniciar</button>
+    </div>
+    <button class="btn danger" id="toVote">🗳️ Ir para a votação</button>
+    <p class="small muted">Acabou a discussão antes do tempo? Pode votar já.</p>
+  </div></section>`;
+  startTimer();
+  $("#timerBtn").onclick=e=>{
+    if(timerRunning){stopTimer();e.target.textContent="▶️ Continuar";}
+    else{startTimer();e.target.textContent="⏸️ Pausar";}
+  };
+  $("#timerReset").onclick=()=>{secondsLeft=S.minutes*60;drawTimer();if(!timerRunning){startTimer();$("#timerBtn").textContent="⏸️ Pausar";}};
+  $("#toVote").onclick=()=>{stopTimer();startVoting();};
+}
+function drawTimer(){const el=$("#timer");if(!el)return;el.textContent=fmtTime(Math.max(0,secondsLeft));el.classList.toggle("low",secondsLeft<=10&&secondsLeft>0);}
+function startTimer(){
+  stopTimer();timerRunning=true;drawTimer();
+  timerInt=setInterval(()=>{
+    secondsLeft--;drawTimer();
+    if(secondsLeft===10)beep(980,.12);
+    if(secondsLeft<=0){stopTimer();beep(520,.35);buzz([120,80,120]);toast("⏰ Tempo esgotado! Hora de votar.");startVoting();}
+  },1000);
+}
+
+/* ============ VOTAÇÃO ============ */
+function startVoting(candidates){
+  G.tied=candidates||null;
+  G.votes={};G.openCounts={};G.voterPos=0;
+  if(S.voteMode==="secret")screenSecretVote();else screenOpenVote();
+}
+function voteCandidates(voterIdx){
+  const base=G.tied?G.tied:S.players.map((_,i)=>i);
+  return base.filter(i=>i!==voterIdx);
+}
+function screenSecretVote(){
+  if(G.voterPos>=S.players.length)return finishVoting();
+  const voter=G.order[G.voterPos],name=S.players[voter];
+  app.innerHTML=`<section class="screen"><div class="card center">
+    <p class="muted small">VOTAÇÃO SECRETA • ${G.voterPos+1} DE ${S.players.length}</p>
+    ${progressBar(G.voterPos,S.players.length)}
+    <div style="display:flex;justify-content:center;margin:10px 0">${avatar(name,voter,84)}</div>
+    <h1>Vez de <span class="blue">${esc(name)}</span> votar</h1>
+    <p class="muted">Passe o celular. Ninguém pode espiar! 🤫</p>
+    <button class="btn" id="voteReady">🗳️ Sou ${esc(name)}, votar</button>
+  </div></section>`;
+  $("#voteReady").onclick=()=>{
+    const opts=voteCandidates(voter).map(i=>`<button class="vote-btn" data-suspect="${i}">${avatar(S.players[i],i,40)} ${esc(S.players[i])}</button>`).join("");
+    app.innerHTML=`<section class="screen"><div class="card">
+      <h2 class="center">${esc(name)}, quem é o impostor? 🕵️</h2>
+      ${G.tied?`<p class="center gold small">⚖️ Empate! Votem de novo entre os empatados.</p>`:""}
+      ${opts}
+    </div></section>`;
+    document.querySelectorAll("[data-suspect]").forEach(b=>b.onclick=()=>{
+      G.votes[voter]=+b.dataset.suspect;buzz([40]);G.voterPos++;screenSecretVote();
+    });
+  };
+}
+function screenOpenVote(){
+  const base=G.tied?G.tied:S.players.map((_,i)=>i);
+  const total=Object.values(G.openCounts).reduce((a,b)=>a+b,0);
+  const rows=base.map(i=>`<button class="vote-btn ${G.openCounts[i]?"selected":""}" data-open="${i}">${avatar(S.players[i],i,40)} ${esc(S.players[i])}<span class="count">${G.openCounts[i]||0}</span></button>`).join("");
+  app.innerHTML=`<section class="screen"><div class="card">
+    <h2 class="center">🗳️ Votação aberta</h2>
+    <p class="center muted">Toque no nome a cada voto apontado. Total: <b>${total}</b> de ${S.players.length}</p>
+    ${G.tied?`<p class="center gold small">⚖️ Empate! Votem de novo entre os empatados.</p>`:""}
+    ${rows}
+    <div class="row">
+      <button class="btn secondary" id="clearVotes">Limpar</button>
+      <button class="btn danger" id="confirmVotes" ${total===0?"disabled":""}>Revelar resultado</button>
+    </div>
+  </div></section>`;
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.open;
+    const cur=Object.values(G.openCounts).reduce((a,x)=>a+x,0);
+    if(cur>=S.players.length){toast("Todos já votaram!");return;}
+    G.openCounts[i]=(G.openCounts[i]||0)+1;buzz([30]);screenOpenVote();
+  });
+  $("#clearVotes").onclick=()=>{G.openCounts={};screenOpenVote();};
+  $("#confirmVotes").onclick=finishVoting;
+}
+function tally(){
+  const counts={};
+  if(S.voteMode==="secret")Object.values(G.votes).forEach(i=>counts[i]=(counts[i]||0)+1);
+  else Object.entries(G.openCounts).forEach(([i,n])=>counts[i]=n);
+  return counts;
+}
+function finishVoting(){
+  const counts=tally();
+  const max=Math.max(0,...Object.values(counts));
+  const top=Object.keys(counts).filter(i=>counts[i]===max).map(Number);
+  if(top.length>1&&!G.tied){toast("⚖️ Empate! Nova votação entre os empatados.");buzz([80,60,80]);startVoting(top);return;}
+  if(top.length>1){G.caught=null;return screenResult(counts);} // empate de novo: impostor escapa
+  G.caught=top[0];
+  if(G.impostorIdx.has(G.caught)&&S.guess)screenGuess(counts);
+  else screenResult(counts);
+}
+function screenGuess(counts){
+  const name=S.players[G.caught];
+  app.innerHTML=`<section class="screen"><div class="card center">
+    <div class="result-emoji">🎯</div>
+    <h1><span class="red">${esc(name)}</span> era o impostor!</h1>
+    <p class="muted">Mas ele ainda tem uma chance: se adivinhar a palavra secreta da categoria <b>${esc(G.secret.cat)}</b>, rouba a vitória da turma!</p>
+    <input type="text" id="guessInput" placeholder="Qual era a palavra?" autocomplete="off" style="text-align:center;font-size:19px;font-weight:800">
+    <button class="btn danger" id="guessBtn">🎲 Chutar a palavra</button>
+    <button class="btn ghost" id="giveUp">Desistir do chute</button>
+  </div></section>`;
+  const input=$("#guessInput");input.focus();
+  const submit=()=>{
+    const g=norm(input.value);
+    if(!g){input.classList.add("shake");setTimeout(()=>input.classList.remove("shake"),400);return;}
+    G.guessed=(g===norm(G.secret.word));
+    screenResult(counts);
+  };
+  $("#guessBtn").onclick=submit;
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
+  $("#giveUp").onclick=()=>{G.guessed=false;screenResult(counts);};
+}
+
+/* ============ RESULTADO E PLACAR ============ */
+function applyScores(){
+  if(G.scored)return;G.scored=true;
+  const caughtImp=G.caught!==null&&G.impostorIdx.has(G.caught);
+  const impostorWins=!caughtImp||G.guessed===true;
+  if(impostorWins){
+    G.impostorIdx.forEach(i=>S.scores[S.players[i]]=(S.scores[S.players[i]]||0)+3);
+  }else{
+    S.players.forEach((p,i)=>{if(!G.impostorIdx.has(i))S.scores[p]=(S.scores[p]||0)+2;});
+    if(S.voteMode==="secret")Object.entries(G.votes).forEach(([voter,suspect])=>{if(G.impostorIdx.has(suspect))S.scores[S.players[voter]]=(S.scores[S.players[voter]]||0)+1;});
+  }
+  save();
+  return impostorWins;
+}
+function screenResult(counts){
+  const impostorWins=applyScores();
+  const impNames=[...G.impostorIdx].map(i=>S.players[i]);
+  const caughtImp=G.caught!==null&&G.impostorIdx.has(G.caught);
+  let title,emoji,sub;
+  if(G.caught===null){emoji="⚖️";title="Empate de novo!";sub="Ninguém foi eliminado e o impostor escapou no meio da confusão.";}
+  else if(caughtImp&&G.guessed){emoji="😱";title="Ele adivinhou a palavra!";sub=`${esc(S.players[G.caught])} foi descoberto, mas acertou o chute e roubou a vitória!`;}
+  else if(caughtImp){emoji="🎉";title="Impostor desmascarado!";sub=`A turma venceu! ${esc(S.players[G.caught])} era o infiltrado.`;}
+  else{emoji="🕵️";title="O impostor escapou!";sub=`Vocês eliminaram ${esc(S.players[G.caught])}, que era inocente...`;}
+  const voteRows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([i,n])=>`
+    <div class="score-row">${avatar(S.players[i],+i,38)}<span>${esc(S.players[i])} ${G.impostorIdx.has(+i)?"🕵️":""}</span><span class="pts">${n} voto${n>1?"s":""}</span></div>`).join("");
+  app.innerHTML=`<section class="screen"><div class="card center">
+    <div class="result-emoji">${emoji}</div>
+    <h1>${title}</h1>
+    <p class="muted">${sub}</p>
+    <div class="secret" style="min-height:0;padding:20px">
+      <span class="cat-pill">${DATA[G.secret.cat].emoji} ${esc(G.secret.cat)}</span>
+      <div class="word" style="font-size:34px">${esc(G.secret.word)}</div>
+      <p class="muted" style="margin:0">${impNames.length>1?"Impostores":"Impostor"}: <b class="red">${impNames.map(esc).join(", ")}</b></p>
+    </div>
+    <h3 style="text-align:left">🗳️ Votos da rodada</h3>
+    ${voteRows||'<p class="muted">Sem votos registrados.</p>'}
+    <button class="btn ok" id="nextRound">▶️ Próxima rodada</button>
+    <button class="btn secondary" id="seeScores">🏆 Placar acumulado</button>
+    <button class="btn ghost" id="backSetup">⚙️ Mudar jogadores/configurações</button>
+  </div></section>`;
+  if(impostorWins){beep(300,.3);buzz([120,60,120]);}else{beep(880,.2);setTimeout(()=>beep(1174,.25),160);confetti();}
+  $("#nextRound").onclick=startRound;
+  $("#seeScores").onclick=()=>screenScores(true);
+  $("#backSetup").onclick=screenSetup;
+}
+function screenScores(fromResult){
+  const ranked=S.players.map((p,i)=>({p,i,pts:S.scores[p]||0})).sort((a,b)=>b.pts-a.pts);
+  const medals=["🥇","🥈","🥉"];
+  const rows=ranked.map((r,pos)=>`<div class="score-row"><span class="medal">${medals[pos]||(pos+1)+"º"}</span>${avatar(r.p,r.i,40)}<span style="font-weight:800">${esc(r.p)}</span><span class="pts gold">${r.pts} pts</span></div>`).join("");
+  app.innerHTML=`<section class="screen"><div class="card">
+    <div class="result-emoji">🏆</div>
+    <h2 class="center">Placar acumulado</h2>
+    <p class="center muted small">Após ${S.round} rodada${S.round===1?"":"s"}</p>
+    ${rows}
+    <button class="btn ok" id="scoreNext">▶️ ${fromResult?"Próxima rodada":"Jogar"}</button>
+    <button class="btn secondary" id="scoreSetup">⚙️ Configurações</button>
+    <button class="btn ghost" id="scoreReset">🗑️ Zerar placar</button>
+  </div></section>`;
+  $("#scoreNext").onclick=startRound;
+  $("#scoreSetup").onclick=screenSetup;
+  $("#scoreReset").onclick=()=>{if(confirm("Zerar o placar de todos?")){S.scores={};S.round=0;save();screenSetup();}};
+}
+
+/* ============ CONFETE ============ */
+function confetti(){
+  const cv=$("#confetti"),ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const parts=Array.from({length:130},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,w:6+Math.random()*7,h:8+Math.random()*8,vy:2.4+Math.random()*3.2,vx:-1.6+Math.random()*3.2,rot:Math.random()*Math.PI,vr:-.12+Math.random()*.24,color:COLORS[Math.floor(Math.random()*COLORS.length)]}));
+  const t0=performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    if(t-t0<2600)requestAnimationFrame(frame);else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+screenSetup();
+</script>
+</body>
+</html>
