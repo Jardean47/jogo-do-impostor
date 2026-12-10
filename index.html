@@ -83,6 +83,10 @@ input[type=text]:focus{border-color:var(--accent2)}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 @media(max-width:430px){.opt-grid{grid-template-columns:1fr 1fr}.timer{font-size:54px}h1{font-size:26px}.card{padding:17px}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -499,5 +503,6 @@ function confetti(){
 
 screenSetup();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
