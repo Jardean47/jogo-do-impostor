@@ -156,7 +156,7 @@ function screenSetup(){
     <div class="card center">
       <div class="hero-emoji">🕵️</div>
       <h1>Quem é o impostor?</h1>
-      <p class="muted">Todos recebem a mesma palavra secreta — menos o impostor. Descrevam, desconfiem, votem e desmascarem o infiltrado!</p>
+      <p class="muted">Todos recebem a mesma palavra secreta — menos o impostor. Descrevam, desconfiem e desmascarem o infiltrado!</p>
       <p class="small muted">${Object.keys(DATA).length} categorias • ${totalWords()} palavras com dicas</p>
     </div>
     <div class="card">
@@ -172,11 +172,6 @@ function screenSetup(){
       <h3>⏱️ Tempo de discussão</h3>
       <div class="opt-grid" id="timeOpts">
         ${[1,2,3,5].map(m=>`<button class="opt ${S.minutes===m?"active":""}" data-min="${m}"><b>${m} min</b><small>${m===1?"relâmpago":m===2?"rápido":m===3?"clássico":"sem pressa"}</small></button>`).join("")}
-      </div>
-      <h3>🗳️ Votação</h3>
-      <div class="opt-grid" id="voteOpts">
-        <button class="opt ${S.voteMode==="secret"?"active":""}" data-vote="secret"><b>🤫 Secreta</b><small>Cada um vota passando o celular</small></button>
-        <button class="opt ${S.voteMode==="open"?"active":""}" data-vote="open"><b>📢 Aberta</b><small>Contagem de votos na tela</small></button>
       </div>
       <div style="margin-top:8px">
         ${switchRow("hint","💡 Dica para o impostor","Ele recebe uma dica vaga da palavra")}
@@ -199,7 +194,6 @@ function screenSetup(){
   $("#impMinus").onclick=()=>{readNames();S.impostors=Math.max(1,S.impostors-1);save();screenSetup();};
   $("#impPlus").onclick=()=>{readNames();S.impostors=Math.min(maxImpostors(),S.impostors+1);save();screenSetup();};
   document.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>{readNames();S.minutes=+b.dataset.min;save();screenSetup();});
-  document.querySelectorAll("[data-vote]").forEach(b=>b.onclick=()=>{readNames();S.voteMode=b.dataset.vote;save();screenSetup();});
   document.querySelectorAll("[data-switch]").forEach(b=>b.onclick=()=>{readNames();const k=b.dataset.switch;S[k]=!S[k];save();screenSetup();});
   document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{readNames();const c=b.dataset.cat;S.categories=S.categories.includes(c)?S.categories.filter(x=>x!==c):[...S.categories,c];save();screenSetup();});
   $("#allCats").onclick=()=>{readNames();S.categories=Object.keys(DATA);save();screenSetup();};
@@ -217,8 +211,8 @@ function screenHowto(){
       <li><b>Revelação:</b> passem o celular de mão em mão. Cada jogador vê secretamente a palavra — o impostor vê apenas que é o impostor (e uma dica, se o modo estiver ligado).</li>
       <li><b>Discussão:</b> na ordem indicada, cada um diz <b>uma palavra ou frase curta</b> relacionada à palavra secreta, sem entregar o jogo. O impostor tenta blefar!</li>
       <li><b>Desconfiança:</b> quem falou algo estranho? Quem foi genérico demais? Debatam até o timer acabar.</li>
-      <li><b>Votação:</b> todos votam em quem acham que é o impostor. O mais votado é revelado.</li>
-      <li><b>Pontuação:</b> se a turma acerta, cada inocente ganha <b>+2</b> (e quem votou certo, <b>+1</b> extra). Se o impostor escapa, ele ganha <b>+3</b>. Se descoberto ele adivinhar a palavra, rouba a vitória e ganha <b>+3</b>.</li>
+      <li><b>Acusação:</b> a votação é falando, entre vocês. Quando a turma decidir quem é o suspeito, toquem no nome dele no celular para revelar.</li>
+      <li><b>Pontuação:</b> se a turma acerta, cada inocente ganha <b>+2</b>. Se o impostor escapa, ele ganha <b>+3</b>. Se descoberto ele adivinhar a palavra, rouba a vitória e ganha <b>+3</b>.</li>
     </ol>
     <button class="btn" onclick="screenSetup()">Entendi, bora jogar!</button>
   </div></section>`;
@@ -310,8 +304,8 @@ function screenDiscussion(){
       <button class="btn secondary" id="timerBtn" style="margin-top:0">⏸️ Pausar</button>
       <button class="btn secondary" id="timerReset" style="margin-top:0">↺ Reiniciar</button>
     </div>
-    <button class="btn danger" id="toVote">🗳️ Ir para a votação</button>
-    <p class="small muted">Acabou a discussão antes do tempo? Pode votar já.</p>
+    <button class="btn danger" id="toVote">👉 A turma já decidiu</button>
+    <p class="small muted">Votem falando entre vocês. Quando decidirem o suspeito, toquem aqui.</p>
   </div></section>`;
   startTimer();
   $("#timerBtn").onclick=e=>{
@@ -319,7 +313,7 @@ function screenDiscussion(){
     else{startTimer();e.target.textContent="⏸️ Pausar";}
   };
   $("#timerReset").onclick=()=>{secondsLeft=S.minutes*60;drawTimer();if(!timerRunning){startTimer();$("#timerBtn").textContent="⏸️ Pausar";}};
-  $("#toVote").onclick=()=>{stopTimer();startVoting();};
+  $("#toVote").onclick=()=>{stopTimer();screenAccuse();};
 }
 function drawTimer(){const el=$("#timer");if(!el)return;el.textContent=fmtTime(Math.max(0,secondsLeft));el.classList.toggle("low",secondsLeft<=10&&secondsLeft>0);}
 function startTimer(){
@@ -327,83 +321,26 @@ function startTimer(){
   timerInt=setInterval(()=>{
     secondsLeft--;drawTimer();
     if(secondsLeft===10)beep(980,.12);
-    if(secondsLeft<=0){stopTimer();beep(520,.35);buzz([120,80,120]);toast("⏰ Tempo esgotado! Hora de votar.");startVoting();}
+    if(secondsLeft<=0){stopTimer();beep(520,.35);buzz([120,80,120]);toast("⏰ Tempo esgotado! Hora de decidir.");screenAccuse();}
   },1000);
 }
 
 /* ============ VOTAÇÃO ============ */
-function startVoting(candidates){
-  G.tied=candidates||null;
-  G.votes={};G.openCounts={};G.voterPos=0;
-  if(S.voteMode==="secret")screenSecretVote();else screenOpenVote();
-}
-function voteCandidates(voterIdx){
-  const base=G.tied?G.tied:S.players.map((_,i)=>i);
-  return base.filter(i=>i!==voterIdx);
-}
-function screenSecretVote(){
-  if(G.voterPos>=S.players.length)return finishVoting();
-  const voter=G.order[G.voterPos],name=S.players[voter];
-  app.innerHTML=`<section class="screen"><div class="card center">
-    <p class="muted small">VOTAÇÃO SECRETA • ${G.voterPos+1} DE ${S.players.length}</p>
-    ${progressBar(G.voterPos,S.players.length)}
-    <div style="display:flex;justify-content:center;margin:10px 0">${avatar(name,voter,84)}</div>
-    <h1>Vez de <span class="blue">${esc(name)}</span> votar</h1>
-    <p class="muted">Passe o celular. Ninguém pode espiar! 🤫</p>
-    <button class="btn" id="voteReady">🗳️ Sou ${esc(name)}, votar</button>
-  </div></section>`;
-  $("#voteReady").onclick=()=>{
-    const opts=voteCandidates(voter).map(i=>`<button class="vote-btn" data-suspect="${i}">${avatar(S.players[i],i,40)} ${esc(S.players[i])}</button>`).join("");
-    app.innerHTML=`<section class="screen"><div class="card">
-      <h2 class="center">${esc(name)}, quem é o impostor? 🕵️</h2>
-      ${G.tied?`<p class="center gold small">⚖️ Empate! Votem de novo entre os empatados.</p>`:""}
-      ${opts}
-    </div></section>`;
-    document.querySelectorAll("[data-suspect]").forEach(b=>b.onclick=()=>{
-      G.votes[voter]=+b.dataset.suspect;buzz([40]);G.voterPos++;screenSecretVote();
-    });
-  };
-}
-function screenOpenVote(){
-  const base=G.tied?G.tied:S.players.map((_,i)=>i);
-  const total=Object.values(G.openCounts).reduce((a,b)=>a+b,0);
-  const rows=base.map(i=>`<button class="vote-btn ${G.openCounts[i]?"selected":""}" data-open="${i}">${avatar(S.players[i],i,40)} ${esc(S.players[i])}<span class="count">${G.openCounts[i]||0}</span></button>`).join("");
+function screenAccuse(){
+  const rows=S.players.map((name,i)=>`<button class="vote-btn" data-accused="${i}">${avatar(name,i,40)} ${esc(name)}</button>`).join("");
   app.innerHTML=`<section class="screen"><div class="card">
-    <h2 class="center">🗳️ Votação aberta</h2>
-    <p class="center muted">Toque no nome a cada voto apontado. Total: <b>${total}</b> de ${S.players.length}</p>
-    ${G.tied?`<p class="center gold small">⚖️ Empate! Votem de novo entre os empatados.</p>`:""}
+    <h2 class="center">👉 Quem a turma escolheu?</h2>
+    <p class="center muted">A votação foi falando entre vocês. Toque no nome do suspeito para revelar se ele é o impostor.</p>
     ${rows}
-    <div class="row">
-      <button class="btn secondary" id="clearVotes">Limpar</button>
-      <button class="btn danger" id="confirmVotes" ${total===0?"disabled":""}>Revelar resultado</button>
-    </div>
+    <button class="btn ghost" id="noAccused">⚖️ Empatou / ninguém foi escolhido</button>
   </div></section>`;
-  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.open;
-    const cur=Object.values(G.openCounts).reduce((a,x)=>a+x,0);
-    if(cur>=S.players.length){toast("Todos já votaram!");return;}
-    G.openCounts[i]=(G.openCounts[i]||0)+1;buzz([30]);screenOpenVote();
+  document.querySelectorAll("[data-accused]").forEach(b=>b.onclick=()=>{
+    G.caught=+b.dataset.accused;buzz([40]);
+    if(G.impostorIdx.has(G.caught)&&S.guess)screenGuess();else screenResult();
   });
-  $("#clearVotes").onclick=()=>{G.openCounts={};screenOpenVote();};
-  $("#confirmVotes").onclick=finishVoting;
+  $("#noAccused").onclick=()=>{G.caught=null;screenResult();};
 }
-function tally(){
-  const counts={};
-  if(S.voteMode==="secret")Object.values(G.votes).forEach(i=>counts[i]=(counts[i]||0)+1);
-  else Object.entries(G.openCounts).forEach(([i,n])=>counts[i]=n);
-  return counts;
-}
-function finishVoting(){
-  const counts=tally();
-  const max=Math.max(0,...Object.values(counts));
-  const top=Object.keys(counts).filter(i=>counts[i]===max).map(Number);
-  if(top.length>1&&!G.tied){toast("⚖️ Empate! Nova votação entre os empatados.");buzz([80,60,80]);startVoting(top);return;}
-  if(top.length>1){G.caught=null;return screenResult(counts);} // empate de novo: impostor escapa
-  G.caught=top[0];
-  if(G.impostorIdx.has(G.caught)&&S.guess)screenGuess(counts);
-  else screenResult(counts);
-}
-function screenGuess(counts){
+function screenGuess(){
   const name=S.players[G.caught];
   app.innerHTML=`<section class="screen"><div class="card center">
     <div class="result-emoji">🎯</div>
@@ -418,11 +355,11 @@ function screenGuess(counts){
     const g=norm(input.value);
     if(!g){input.classList.add("shake");setTimeout(()=>input.classList.remove("shake"),400);return;}
     G.guessed=(g===norm(G.secret.word));
-    screenResult(counts);
+    screenResult();
   };
   $("#guessBtn").onclick=submit;
   input.addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
-  $("#giveUp").onclick=()=>{G.guessed=false;screenResult(counts);};
+  $("#giveUp").onclick=()=>{G.guessed=false;screenResult();};
 }
 
 /* ============ RESULTADO E PLACAR ============ */
@@ -434,22 +371,19 @@ function applyScores(){
     G.impostorIdx.forEach(i=>S.scores[S.players[i]]=(S.scores[S.players[i]]||0)+3);
   }else{
     S.players.forEach((p,i)=>{if(!G.impostorIdx.has(i))S.scores[p]=(S.scores[p]||0)+2;});
-    if(S.voteMode==="secret")Object.entries(G.votes).forEach(([voter,suspect])=>{if(G.impostorIdx.has(suspect))S.scores[S.players[voter]]=(S.scores[S.players[voter]]||0)+1;});
   }
   save();
   return impostorWins;
 }
-function screenResult(counts){
+function screenResult(){
   const impostorWins=applyScores();
   const impNames=[...G.impostorIdx].map(i=>S.players[i]);
   const caughtImp=G.caught!==null&&G.impostorIdx.has(G.caught);
   let title,emoji,sub;
-  if(G.caught===null){emoji="⚖️";title="Empate de novo!";sub="Ninguém foi eliminado e o impostor escapou no meio da confusão.";}
+  if(G.caught===null){emoji="⚖️";title="Ninguém foi escolhido!";sub="A turma não decidiu e o impostor escapou no meio da confusão.";}
   else if(caughtImp&&G.guessed){emoji="😱";title="Ele adivinhou a palavra!";sub=`${esc(S.players[G.caught])} foi descoberto, mas acertou o chute e roubou a vitória!`;}
   else if(caughtImp){emoji="🎉";title="Impostor desmascarado!";sub=`A turma venceu! ${esc(S.players[G.caught])} era o infiltrado.`;}
   else{emoji="🕵️";title="O impostor escapou!";sub=`Vocês eliminaram ${esc(S.players[G.caught])}, que era inocente...`;}
-  const voteRows=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([i,n])=>`
-    <div class="score-row">${avatar(S.players[i],+i,38)}<span>${esc(S.players[i])} ${G.impostorIdx.has(+i)?"🕵️":""}</span><span class="pts">${n} voto${n>1?"s":""}</span></div>`).join("");
   app.innerHTML=`<section class="screen"><div class="card center">
     <div class="result-emoji">${emoji}</div>
     <h1>${title}</h1>
@@ -459,8 +393,6 @@ function screenResult(counts){
       <div class="word" style="font-size:34px">${esc(G.secret.word)}</div>
       <p class="muted" style="margin:0">${impNames.length>1?"Impostores":"Impostor"}: <b class="red">${impNames.map(esc).join(", ")}</b></p>
     </div>
-    <h3 style="text-align:left">🗳️ Votos da rodada</h3>
-    ${voteRows||'<p class="muted">Sem votos registrados.</p>'}
     <button class="btn ok" id="nextRound">▶️ Próxima rodada</button>
     <button class="btn secondary" id="seeScores">🏆 Placar acumulado</button>
     <button class="btn ghost" id="backSetup">⚙️ Mudar jogadores/configurações</button>
